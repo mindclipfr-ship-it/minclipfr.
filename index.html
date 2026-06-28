@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111111" />
+  <link rel="manifest" href="manifest.json" />
+  <title>MinClipFR V1</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#0b0b0d;color:#fff}.app{max-width:480px;margin:auto;min-height:100vh;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.logo{font-size:28px;font-weight:900;letter-spacing:-1px}.badge{background:#21c55d;color:#031109;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800}.card{background:#17171b;border:1px solid #292932;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}button,.btn{width:100%;border:0;border-radius:18px;padding:16px 18px;margin:8px 0;background:#fff;color:#111;font-weight:850;font-size:16px}.secondary{background:#24242c;color:#fff}.green{background:#21c55d;color:#031109}.red{background:#ef4444;color:#fff}.muted{color:#aaa}.screen{display:none}.screen.active{display:block}.row{display:flex;gap:10px}.row button{flex:1}.source{display:block;padding:16px;margin:10px 0;border-radius:16px;background:#24242c;border:1px solid #353541}.source input{margin-right:10px}.progress{height:12px;background:#2b2b33;border-radius:999px;overflow:hidden}.bar{height:100%;width:0%;background:#21c55d;transition:width .4s}.clip{border-left:5px solid #21c55d}.time{font-size:14px;color:#bbb}.stars{color:#facc15}.small{font-size:13px;color:#999}.preview{height:220px;border-radius:18px;background:linear-gradient(160deg,#23232b,#111);display:flex;align-items:center;justify-content:center;color:#777;font-weight:800;margin:12px 0}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top"><div class="logo">MinClipFR</div><div class="badge">V1</div></div>
+
+    <section id="home" class="screen active">
+      <div class="card"><h2>Tableau de bord</h2><p class="muted">Prototype Android/PWA prêt à tester.</p></div>
+      <button class="green" onclick="go('import')">➕ Nouveau projet</button>
+      <button class="secondary" onclick="go('projects')">📂 Mes clips</button>
+      <button class="secondary" onclick="go('stats')">📈 Statistiques</button>
+      <button class="secondary" onclick="go('settings')">⚙️ Paramètres</button>
+    </section>
+
+    <section id="import" class="screen">
+      <div class="card"><h2>Importer une vidéo</h2>
+        <label class="source"><input type="radio" name="src" checked> YouTube</label>
+        <label class="source"><input type="radio" name="src"> TikTok</label>
+        <label class="source"><input type="radio" name="src"> Fichier vidéo</label>
+        <label class="source"><input type="radio" name="src"> Google Drive</label>
+        <input id="url" placeholder="Colle le lien vidéo ici" style="width:100%;padding:15px;border-radius:14px;border:0;background:#0f0f13;color:white;margin-top:8px">
+      </div>
+      <button class="green" onclick="startAnalysis()">Lancer l'analyse</button>
+      <button class="secondary" onclick="go('home')">Retour</button>
+    </section>
+
+    <section id="analyse" class="screen">
+      <div class="card"><h2>Analyse en cours...</h2><div class="progress"><div id="bar" class="bar"></div></div><p id="pct" class="muted">0%</p>
+        <p id="step1">⏳ Détection des passages</p><p id="step2">⏳ Transcription</p><p id="step3">⏳ Génération des sous-titres</p>
+      </div>
+    </section>
+
+    <section id="clips" class="screen">
+      <h2>Clips proposés</h2>
+      <div class="card clip"><div class="stars">★★★★★ Score viral 86/100</div><h3>Clip 1</h3><p class="time">00:42 → 01:08</p><div class="preview">Prévisualisation</div><p>Hook : « Ce détail peut changer toute ta stratégie. »</p><div class="row"><button class="green" onclick="saveClip(1)">Conserver</button><button class="red">Supprimer</button></div></div>
+      <div class="card clip"><div class="stars">★★★★☆ Score viral 74/100</div><h3>Clip 2</h3><p class="time">02:15 → 02:48</p><div class="preview">Prévisualisation</div><p>Hook : « Personne ne parle de cette méthode. »</p><div class="row"><button class="green" onclick="saveClip(2)">Conserver</button><button class="red">Supprimer</button></div></div>
+      <button class="secondary" onclick="go('home')">Accueil</button>
+    </section>
+
+    <section id="projects" class="screen"><div class="card"><h2>Mes clips</h2><p id="saved" class="muted">Aucun clip sauvegardé pour l'instant.</p></div><button class="secondary" onclick="go('home')">Retour</button></section>
+    <section id="stats" class="screen"><div class="card"><h2>Statistiques</h2><p>Clips créés : <b id="count">0</b></p><p>Meilleur score viral : <b>86</b></p></div><button class="secondary" onclick="go('home')">Retour</button></section>
+    <section id="settings" class="screen"><div class="card"><h2>Paramètres</h2><p class="small">Compte : MinClipFR</p><p class="small">Plateformes : TikTok / YouTube Shorts / Reels</p></div><button class="secondary" onclick="go('home')">Retour</button></section>
+  </div>
+<script>
+let saved=0;function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}function startAnalysis(){go('analyse');let p=0;let t=setInterval(()=>{p+=15;document.getElementById('bar').style.width=Math.min(p,100)+'%';document.getElementById('pct').innerText=Math.min(p,100)+'%';if(p>=30)step1.innerText='✓ Détection des passages';if(p>=60)step2.innerText='✓ Transcription';if(p>=90)step3.innerText='✓ Génération des sous-titres';if(p>=100){clearInterval(t);setTimeout(()=>go('clips'),500)}},350)}function saveClip(n){saved++;localStorage.setItem('saved',saved);document.getElementById('saved').innerText=saved+' clip(s) sauvegardé(s).';document.getElementById('count').innerText=saved;alert('Clip '+n+' conservé')}if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+</script>
+</body>
+</html>
